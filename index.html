@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Creative Quiz Portal</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+margin:0;
+background:linear-gradient(135deg,#5f0a87,#a4508b);
+color:white;
+overflow-x:hidden;
+}
+
+#loginPage{margin-top:120px;}
+
+input{
+padding:10px;
+margin:5px;
+border:none;
+border-radius:8px;
+}
+
+button{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+background:#7b23da;
+color:white;
+cursor:pointer;
+}
+
+#quizPage{display:none;margin-top:60px;}
+
+.option{
+background:#f3c4fb;
+color:black;
+width:300px;
+margin:10px auto;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.option:hover{background:#e6ccff;}
+
+#nextBtn{display:none;}
+
+#timer{font-size:22px;margin:10px;}
+
+.red{color:red;font-weight:bold;}
+
+#scorePage{display:none;margin-top:80px;}
+
+.circle{
+width:220px;
+height:220px;
+border-radius:50%;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:26px;
+background:conic-gradient(#ff4dff 0%,#ddd 0%);
+}
+
+.confetti{
+position:fixed;
+top:-10px;
+width:10px;
+height:14px;
+animation:fall 4s linear infinite;
+}
+
+@keyframes fall{
+0%{transform:translateY(-10px);}
+100%{transform:translateY(100vh);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="loginPage">
+    <h1>WELCOME OUR</h1>
+<h1>KR Arts and Science College</h1>
+<h2>Creative Quiz Portal</h2>
+
+<input id="name" placeholder="Enter Name"><br>
+<input id="dept" placeholder="Enter Department"><br><br>
+
+<button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+
+<div id="quizPage">
+
+<h2 id="qNumber"></h2>
+
+<div id="timer">60</div>
+
+<h3 id="question"></h3>
+
+<div id="options"></div>
+
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+
+</div>
+
+
+<div id="scorePage">
+
+<h1>🎉 Congratulations</h1>
+
+<h2 id="username"></h2>
+<h3 id="userdept"></h3>
+
+<div class="circle" id="circle">
+<div>
+<span id="score"></span>/10<br>
+<span id="percent"></span>
+</div>
+</div>
+
+<br><br>
+
+<button onclick="reattempt()">Reattempt</button>
+<button onclick="downloadCertificate()">Download Certificate</button>
+
+</div>
+
+
+<script>
+
+let questions=[
+{q:"HTML stands for?",o:["Hyper Text Markup Language","High Text Machine","Hyper Tool","None"],a:0},
+{q:"CSS used for?",o:["Styling","Database","Server","Logic"],a:0},
+{q:"JavaScript is?",o:["Programming","Style","Database","Server"],a:0},
+{q:"Image tag?",o:["img","pic","src","image"],a:0},
+{q:"Frontend language?",o:["HTML","Python","Java","C"],a:0},
+{q:"CSS id symbol?",o:["#",".","@","$"],a:0},
+{q:"Link tag?",o:["a","link","href","url"],a:0},
+{q:"Browser language?",o:["JavaScript","Python","Java","C"],a:0},
+{q:"HTML extension?",o:[".html",".ht",".doc",".web"],a:0},
+{q:"CSS extension?",o:[".css",".design",".style",".web"],a:0}
+];
+
+let current=0;
+let score=0;
+let selected=null;
+let timer;
+let time=60;
+let userName="";
+let dept="";
+
+function startQuiz(){
+
+userName=document.getElementById("name").value;
+dept=document.getElementById("dept").value;
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("quizPage").style.display="block";
+
+loadQuestion();
+}
+
+function loadQuestion(){
+
+selected=null;
+document.getElementById("nextBtn").style.display="none";
+
+time=60;
+document.getElementById("timer").innerText=time;
+
+startTimer();
+
+let q=questions[current];
+
+document.getElementById("qNumber").innerText="Question "+(current+1)+"/10";
+document.getElementById("question").innerText=q.q;
+
+let html="";
+
+q.o.forEach((opt,i)=>{
+html+=`<div class="option" onclick="selectAnswer(${i})">${opt}</div>`;
+});
+
+document.getElementById("options").innerHTML=html;
+
+}
+
+function startTimer(){
+
+timer=setInterval(()=>{
+
+time--;
+
+let t=document.getElementById("timer");
+t.innerText=time;
+
+if(time<=10){t.classList.add("red");}
+
+if(time==0){nextQuestion();}
+
+},1000);
+
+}
+
+function selectAnswer(i){
+
+selected=i;
+
+let options=document.querySelectorAll(".option");
+
+options.forEach(o=>o.style.background="#f3c4fb");
+
+options[i].style.background="#d580ff";
+
+document.getElementById("nextBtn").style.display="inline-block";
+
+}
+
+function nextQuestion(){
+
+clearInterval(timer);
+
+if(selected==questions[current].a){score++;}
+
+current++;
+
+if(current<questions.length){
+loadQuestion();
+}else{
+showScore();
+}
+
+}
+
+function showScore(){
+
+document.getElementById("quizPage").style.display="none";
+document.getElementById("scorePage").style.display="block";
+
+document.getElementById("username").innerText="Name: "+userName;
+document.getElementById("userdept").innerText="Department: "+dept;
+
+document.getElementById("score").innerText=score;
+
+let percent=(score/10)*100;
+
+document.getElementById("percent").innerText=percent+"%";
+
+document.getElementById("circle").style.background=
+`conic-gradient(#ff4dff ${percent}%, #ddd ${percent}%)`;
+
+confetti(); // 🎉 only here
+
+}
+
+function confetti(){
+
+for(let i=0;i<150;i++){
+
+let paper=document.createElement("div");
+
+paper.className="confetti";
+
+paper.style.left=Math.random()*100+"%";
+
+paper.style.background=`hsl(${Math.random()*360},70%,60%)`;
+
+paper.style.animationDuration=(Math.random()*3+2)+"s";
+
+document.body.appendChild(paper);
+
+}
+
+}
+
+function reattempt(){
+
+current=0;
+score=0;
+
+document.getElementById("scorePage").style.display="none";
+document.getElementById("loginPage").style.display="block";
+
+}
+
+function downloadCertificate(){
+
+let percent=(score/10)*100;
+let date=new Date().toLocaleDateString();
+
+let canvas=document.createElement("canvas");
+canvas.width=1400;
+canvas.height=800;
+
+let ctx=canvas.getContext("2d");
+
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,1400,800);
+
+ctx.lineWidth=15;
+ctx.strokeStyle="#6a0dad";
+ctx.strokeRect(20,20,1360,760);
+
+ctx.lineWidth=5;
+ctx.strokeStyle="#d4af37";
+ctx.strokeRect(60,60,1280,680);
+
+ctx.textAlign="center";
+
+ctx.fillStyle="#6a0dad";
+ctx.font="bold 44px Georgia";
+ctx.fillText("KR Arts and Science College",700,140);
+
+ctx.fillStyle="#d4af37";
+ctx.font="bold 60px Georgia";
+ctx.fillText("Certificate of Achievement",700,230);
+
+ctx.fillStyle="#444";
+ctx.font="28px Arial";
+ctx.fillText("This certificate is proudly presented to",700,320);
+
+ctx.fillStyle="#000";
+ctx.font="bold 50px Arial";
+ctx.fillText(userName,700,400);
+
+ctx.font="28px Arial";
+ctx.fillText("Department: "+dept,700,450);
+
+ctx.font="30px Arial";
+ctx.fillText("Score: "+score+" / 10",700,520);
+
+ctx.fillText("Percentage: "+percent+"%",700,560);
+
+ctx.font="24px Arial";
+ctx.fillText("Date: "+date,700,610);
+
+let link=document.createElement("a");
+link.download="quiz_certificate.png";
+link.href=canvas.toDataURL();
+link.click();
+
+}
+
+</script>
+
+</body>
+</html>
